@@ -9,9 +9,16 @@ context around them.
 
 | Runbook                                                                                                                         | What it covers                                    |
 | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| [`AUTH_GOOGLE_OAUTH_RUNBOOK.md`](https://github.com/blackhebrewisraeli/deutsch-app/blob/main/docs/AUTH_GOOGLE_OAUTH_RUNBOOK.md)  | Google Cloud OAuth client → Supabase provider → Vercel flag |
+| [`AUTH_GOOGLE_OAUTH_RUNBOOK.md`](https://github.com/blackhebrewisraeli/deutsch-app/blob/main/docs/AUTH_GOOGLE_OAUTH_RUNBOOK.md)  | Google Cloud OAuth client → Supabase provider → build flag |
+| [`AUTH_GITHUB_OAUTH_RUNBOOK.md`](https://github.com/blackhebrewisraeli/deutsch-app/blob/main/docs/AUTH_GITHUB_OAUTH_RUNBOOK.md)  | GitHub OAuth App → Supabase provider → build flag |
+| [`AUTH_APPLE_OAUTH_RUNBOOK.md`](https://github.com/blackhebrewisraeli/deutsch-app/blob/main/docs/AUTH_APPLE_OAUTH_RUNBOOK.md)  | Apple identifiers and keys, Supabase provider, token revocation |
+| [`MOBILE_AUTH_SETUP.md`](https://github.com/blackhebrewisraeli/deutsch-app/blob/main/docs/MOBILE_AUTH_SETUP.md)  | Capacitor deep links and device verification for all providers |
 | [`AUTH_EMAIL_TEMPLATE_RUNBOOK.md`](https://github.com/blackhebrewisraeli/deutsch-app/blob/main/docs/AUTH_EMAIL_TEMPLATE_RUNBOOK.md) | Publishing the magic-link template to hosted Supabase |
 | [`MAINTENANCE_CHECKLIST.md`](https://github.com/blackhebrewisraeli/deutsch-app/blob/main/docs/MAINTENANCE_CHECKLIST.md)          | ~20-minute post-deploy verification pass            |
+| [`NATIVE_BUILD.md`](https://github.com/blackhebrewisraeli/deutsch-app/blob/main/docs/NATIVE_BUILD.md) | Reproducible iOS/Android build flags and sync steps |
+| [`MOBILE_PUSH_SETUP.md`](https://github.com/blackhebrewisraeli/deutsch-app/blob/main/docs/MOBILE_PUSH_SETUP.md) | APNs/FCM setup and real-device delivery checks |
+| [`PRE_BETA_OWNER_CHECKLIST.md`](https://github.com/blackhebrewisraeli/deutsch-app/blob/main/docs/PRE_BETA_OWNER_CHECKLIST.md) | Owner-only gates before external beta |
+| [`STORE_SUBMISSION_CHECKLIST.md`](https://github.com/blackhebrewisraeli/deutsch-app/blob/main/docs/STORE_SUBMISSION_CHECKLIST.md) | App Store and Play Console submission sequence |
 | [`BACKLOG.md`](https://github.com/blackhebrewisraeli/deutsch-app/blob/main/docs/BACKLOG.md)                                      | Work deliberately not started, and owner-only actions |
 | [`dev-toolkit.md`](https://github.com/blackhebrewisraeli/deutsch-app/blob/main/docs/dev-toolkit.md)                              | Navigation and anti-cruft scripts                   |
 
@@ -98,8 +105,9 @@ empty failing-steps list while GitHub's own status stays green — that is
 **Sentry** collects client errors on Preview and Production (EU host,
 `de.sentry.io`). Errors only, no performance tracing.
 
-The baseline is **one unresolved issue** — a deliberate delivery-path test — so
-only a *second* issue means something real.
+Use Sentry as a live runtime signal, and reconcile every release against the
+current owner checklist instead of relying on a fixed issue count; deliberate
+delivery-path tests and real regressions otherwise become indistinguishable.
 
 Source maps are uploaded only when `SENTRY_AUTH_TOKEN` is set in Vercel. While
 it is unset, production stack traces are minified. Note that
