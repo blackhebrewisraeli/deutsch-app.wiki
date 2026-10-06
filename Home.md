@@ -47,7 +47,8 @@ These come up repeatedly and are closed. The reasoning lives in `AGENTS.md`.
 - **German stays the only pack.** The multi-pack engine work is kept — it is why
   the engine is clean — but shipping a second language is not the goal. The
   German flavour *is* the brand.
-- **Passwordless is the design.** Magic-link OTP and Google only. There is no
+- **Passwordless is the design.** Email codes or links, Google, GitHub, and
+  Apple (where enabled) all land in the same Supabase session flow. There is no
   password anywhere in the app; adding one would be a standalone epic with a
   security review, not a settings line item.
 - **`card.freqRank` is never surfaced.** Leipzig is a news corpus, so frequency
