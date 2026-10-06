@@ -18,4 +18,4 @@
 ---
 
 - [Repository](https://github.com/blackhebrewisraeli/deutsch-app)
-- [Live app](https://deutsch-app-dusky.vercel.app)
+- [Live app](https://www.sprachschule-app.com)
