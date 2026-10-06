@@ -73,11 +73,11 @@ has.
 rejected by a source test. UI primitives live in `src/components/ui/`.
 
 **Typography:** Fraunces for display, Plus Jakarta Sans for body prose,
-JetBrains Mono for UI labels and for IPA. Do not change fonts without the
-owner's say-so. IPA on the mono face is a **constraint**: phonetics borrow θ and
-χ from the `greek` subset, and of the three vendored families only JetBrains
-Mono ships it — the sans is deliberately latin-only, so setting a sans on IPA
-renders those glyphs as tofu.
+JetBrains Mono for UI labels, and **Noto Sans Mono for IPA**. Do not change fonts
+without the owner's say-so. The IPA face is vendored as an exact-character
+subset of the phonetic strings in the German content. After adding a new IPA
+character, run `npm run vendor:fonts`; `fontCoverage.test.js` checks the actual
+glyph map and names any missing character.
 
 **Grid tracks are always `minmax(0, 1fr)`**, never a bare `1fr`.
 
