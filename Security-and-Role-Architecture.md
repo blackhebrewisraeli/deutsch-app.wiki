@@ -91,15 +91,18 @@ The browser calls only versioned, same-origin endpoints:
 React client
    └── /api/v1/ai/{chat,grade,deck}
           ├── origin validation
-          ├── per-route rate limiting
           ├── request schema validation
+          ├── abuse rate limiting
+          ├── tier resolution, model clamp, and daily quota accounting
           └── Anthropic API (server-side key only)
 ```
 
-The Anthropic key never enters the Vite bundle. Production quotas use an atomic
-Postgres RPC when Supabase server credentials are configured, with an in-memory
-per-instance fallback otherwise — which is why local runs log
-`rate limiting: SUPABASE_* env not set — using per-instance MemoryStore`.
+The Anthropic key never enters the Vite bundle. Abuse limiting and product quota
+accounting are separate controls: burst protection runs first, then an atomic
+Postgres RPC accounts daily access and clamps the requested model to the
+server-resolved entitlement. The quota mode can be `off`, `shadow`, or `enforce`;
+when the quota store is unavailable, the server falls back to a bounded guest
+allowance rather than unlimited spend or a total AI outage.
 
 ## The avatar pipeline
 
@@ -133,9 +136,14 @@ authenticated. The gate reads that, and **fails closed when it is absent**.
 
 ## Authentication is passwordless, by design
 
-Magic-link OTP and Google OAuth. There is no password anywhere in the app — not
-hashed, not stored, not accepted. Adding one is a standalone epic with its own
-security review, not a settings line item.
+Email codes or links, Google OAuth, GitHub OAuth, and Apple OAuth (where their
+build flags are enabled) all produce the same Supabase session. There is no
+password anywhere in the app — not hashed, not stored, not accepted. Adding one
+is a standalone epic with its own security review, not a settings line item.
+
+Account creation also records the accepted Privacy Policy and Terms versions.
+Sensitive account deletion requires a recent human sign-in, and Apple accounts
+revoke their Apple refresh token before local or server data is erased.
 
 ## Reporting a vulnerability
 
