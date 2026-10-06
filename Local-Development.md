@@ -2,7 +2,7 @@
 
 ## Core app — no account, no secrets
 
-**Prerequisites:** Node.js 20 (pinned in `.nvmrc`) and npm.
+**Prerequisites:** Node.js 22 (pinned in `.nvmrc`, and required by Capacitor 8) and npm. Vercel builds and functions use the project setting, currently Node.js 24.x.
 
 ```bash
 git clone https://github.com/blackhebrewisraeli/deutsch-app.git
@@ -57,7 +57,9 @@ Then enable the client features you want to exercise:
 ```dotenv
 VITE_SYNC_ENABLED=true
 VITE_LEAGUES_ENABLED=true
-VITE_GOOGLE_AUTH_ENABLED=false   # also needs a Supabase provider + Google OAuth client
+VITE_GOOGLE_AUTH_ENABLED=false   # provider + OAuth client required
+VITE_GITHUB_AUTH_ENABLED=false   # provider + GitHub OAuth App required
+VITE_APPLE_AUTH_ENABLED=false    # provider + Apple identifiers/keys required
 ```
 
 Restart `npm run dev` afterwards — **Vite reads `.env` once at startup**, so a
@@ -98,30 +100,38 @@ Why it is not gated on connectivity is explained in
 
 ## Every npm script
 
-| Command                  | Purpose                                                       |
-| ------------------------ | ------------------------------------------------------------- |
-| `npm run dev`            | Vite dev server (port 5173)                                   |
-| `npm run dev:full`       | `vercel dev` — Vite plus the `/api` functions                 |
-| `npm run build`          | Production PWA build                                          |
-| `npm run preview`        | Serve the production build locally                            |
-| `npm test`               | Full Vitest suite                                             |
-| `npm run test:watch`     | Vitest in watch mode                                          |
-| `npm run test:coverage`  | Coverage report                                               |
-| `npm run test:rls`       | Adversarial PostgREST/RLS suite — **needs Docker + Supabase** |
-| `npm run lint`           | ESLint over `src/`, `api/`, `supabase/`                       |
-| `npm run lint:fix`       | ESLint with `--fix`                                           |
-| `npm run format`         | Prettier write over `src/`                                    |
-| `npm run format:check`   | Prettier check over `src/`                                    |
-| `npm run where`          | Locate a component and its dependents (backs `/component`)    |
-| `npm run audit:dead`     | Find unreferenced modules                                     |
-| `npm run audit:contrast` | Rendered-DOM contrast audit via Playwright                    |
-| `npm run audit:layout`   | Layout/overflow probe                                         |
-| `npm run bench:perf`     | Performance benchmark                                         |
-| `npm run clean`          | Clear build and cache artifacts                               |
-| `npm run check:migrations` | Compare committed migrations against production             |
-| `npm run seed:lessons`   | Seed the curated pack into the `lessons` table                |
-| `npm run import:lexicon` | Rebuild the lexicon from source corpora                       |
-| `npm run vendor:fonts`   | Re-vendor the three typefaces into `public/fonts/`            |
+| Command                        | Purpose                                                       |
+| ------------------------------ | ------------------------------------------------------------- |
+| `npm run dev`                | Vite dev server (port 5173)                                   |
+| `npm run dev:full`           | `vercel dev`: Vite plus the `/api` functions               |
+| `npm run build`              | Production PWA build                                          |
+| `npm run build:mobile`       | Production-configured build plus Capacitor sync               |
+| `npm run cap:sync`           | Sync the current web build into iOS and Android               |
+| `npm run preview`            | Serve the production build locally                            |
+| `npm test`                   | Full Vitest suite                                             |
+| `npm run test:watch`         | Vitest in watch mode                                          |
+| `npm run test:coverage`      | Coverage report                                               |
+| `npm run test:rls`           | Adversarial PostgREST/RLS suite; needs Docker + Supabase      |
+| `npm run lint`               | ESLint over `src/`, `api/`, and `supabase/`                |
+| `npm run lint:fix`           | ESLint with `--fix`                                          |
+| `npm run format`             | Prettier write over `src/`                                   |
+| `npm run format:check`       | Prettier check over `src/`                                   |
+| `npm run smoke:learning-path` | Browser smoke for the anonymous learning loop                |
+| `npm run smoke:auth-learning-path` | Browser smoke for auth, sync, profile, and sign-out       |
+| `npm run screenshots:capture` | Capture and validate native store screenshots                |
+| `npm run where`              | Locate a component and its dependents (backs `/component`)   |
+| `npm run audit:dead`         | Find unreferenced modules                                     |
+| `npm run audit:contrast`     | Rendered-DOM contrast audit via Playwright                    |
+| `npm run audit:layout`       | Layout/overflow probe                                         |
+| `npm run bench:perf`         | Performance benchmark                                        |
+| `npm run clean`              | Clear build and cache artifacts                               |
+| `npm run check:migrations`   | Compare committed migrations against production              |
+| `npm run seed:lessons`       | Seed the curated pack into the `lessons` table               |
+| `npm run import:lexicon`     | Rebuild the lexicon from source corpora                       |
+| `npm run vendor:fonts`       | Re-vendor Fraunces, Plus Jakarta Sans, JetBrains Mono, and the IPA subset |
+| `npm run gen:assets`         | Regenerate web and native brand assets                        |
+| `npm run release:bump`       | Bump native release metadata                                  |
+| `npm run ios:upload`         | Upload a signed iOS archive                                   |
 
 ## Things that will bite you
 
