@@ -1,6 +1,6 @@
 # Architecture Overview
 
-Deutsch· is a React 18 + Vite 5 PWA with an optional server side. The defining
+Deutsch· is a React 18 + Vite 8 PWA with an optional server side. The defining
 constraint is that **the app is fully usable with no account and no network**,
 and everything else is arranged around that.
 
@@ -29,12 +29,12 @@ flowchart LR
     end
 
     subgraph Vercel["Vercel"]
-        API["Versioned serverless API"]
+        API["Versioned serverless API\nai · content · progress · league\nsocial · account · admin · push"]
     end
 
     subgraph Supabase["Supabase"]
         Auth["Auth"]
-        DB[("Postgres + RLS")]
+        DB[("Postgres + RLS\nprogress · sync · quota accounting")]
         Storage[("Avatar Storage")]
     end
 
@@ -74,11 +74,14 @@ All browser-to-server calls go to versioned, same-origin endpoints under
 
 | Route group          | Purpose                                                     |
 | -------------------- | ----------------------------------------------------------- |
-| `/api/v1/ai/*`       | `chat`, `grade`, `deck` — the only routes that reach a model |
+| `/api/v1/ai/*`       | `chat`, `grade`, `deck` — model routing, quota accounting, and Anthropic |
 | `/api/v1/content/*`  | `lessons` — the data-driven content lane                    |
 | `/api/v1/progress/*` | `events`, `daily` — queued progress, RPC-backed             |
 | `/api/v1/league/*`   | `join`, `profile`, `handle`, `refresh`, `settle`            |
 | `/api/v1/account/*`  | `profile`, `export`, `delete`                               |
+| `/api/v1/social/*`   | search, follow lists, and profile visibility                 |
+| `/api/v1/admin/*`    | authenticated operational controls                           |
+| `/api/v1/push/*`     | native push-device registration and reminders                |
 
 Every non-2xx response uses one error envelope:
 
@@ -92,27 +95,28 @@ Breaking changes mean `/api/v2/`; shipped `/v1` contracts stay stable.
 
 | Layer            | Technology                                                      | Role                                                                |
 | ---------------- | --------------------------------------------------------------- | ------------------------------------------------------------------- |
-| UI               | **React 18**, Vite 5                                            | Component architecture, fast local development, production bundling |
+| UI               | **React 18**, **Vite 8**, **Capacitor 8**                     | Shared web UI, PWA build, and native iOS/Android shells             |
 | Offline          | **PWA / Workbox**, `localStorage`                               | App-shell caching and local-first learner state                     |
-| Data             | **Supabase Postgres**                                           | Durable account data, rate limits, leagues, lessons, sync tables    |
+| Data             | **Supabase Postgres**                                           | Account data, progress, sync, leagues, entitlements, and AI usage   |
 | Data API         | **PostgREST** via Supabase                                      | RLS-protected browser reads and writes                              |
-| Identity & media | **Supabase Auth + Storage**                                     | Optional accounts and user-owned avatars                            |
-| Server           | **Vercel Functions**                                            | Versioned AI, content, progress, league, and account endpoints      |
-| AI               | **Anthropic Claude**                                            | Conversation, deck generation, and B1 grading                       |
+| Identity & media | **Supabase Auth + Storage**                                     | Email/OAuth sessions, legal acceptance, and user-owned avatars      |
+| Server           | **Vercel Functions**                                            | Versioned AI, content, progress, league, social, account, and push endpoints |
+| AI               | **Anthropic Claude**                                            | Cost-aware conversation, deck generation, and B1 grading            |
 | Quality          | **Vitest, React Testing Library, Playwright, ESLint, Prettier** | Unit, integration, policy, contrast, lint, and format checks        |
 
 **Styling is inline only**, with tokens from `src/lib/theme.js`. Hardcoded
-colors, radii, and shadows are rejected by a source test. Three vendored
-typefaces: Fraunces for display, Plus Jakarta Sans for body, JetBrains Mono for
-UI labels *and* IPA — the last is a constraint, not a preference, because
-phonetics borrow glyphs from the `greek` subset that only the mono face ships.
+colors, radii, and shadows are rejected by a source test. Four vendored
+typefaces have separate roles: Fraunces for display, Plus Jakarta Sans for body,
+JetBrains Mono for UI labels, and Noto Sans Mono for IPA. The IPA subset is built
+from the characters actually present in the German content and is verified by
+`fontCoverage.test.js`.
 
 ## Repository map
 
 ```text
 api/                    Vercel functions and shared server middleware
   _lib/                 Handlers, validation, rate limiting, auth middleware
-  v1/                   Versioned routes: ai, content, progress, league, account
+  v1/                   Versioned routes: ai, content, progress, league, social, account, admin, push
 src/components/         Learning surfaces and accessible UI primitives
   exercises/            The exercise registry and its renderers
   ui/                   Design-system primitives
